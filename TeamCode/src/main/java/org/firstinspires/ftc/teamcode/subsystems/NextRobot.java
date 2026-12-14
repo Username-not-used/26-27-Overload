@@ -12,11 +12,11 @@ import java.util.Set;
 import dev.nextftc.robot.Mechanism;
 
 public interface NextRobot {
-    Intake intake = new Intake();
+    public Intake intake = new Intake();
     NectarOuttake nOuttake = new NectarOuttake();
     PollenOuttake pOuttake = new PollenOuttake();
-    public NectarLever nLever = new NectarLever();
-    public PollenLever pLever = new PollenLever();
+    NectarLever nLever = new NectarLever();
+    PollenLever pLever = new PollenLever();
     default void periodic() {}
-    default Set<Mechanism> getMechanisms() { return Set.of(intake, nOuttake, pOuttake, nLever, pLever); }
+    default Set<Mechanism> getMechanisms() { return Set.of(intake, pOuttake, pLever); }
 }

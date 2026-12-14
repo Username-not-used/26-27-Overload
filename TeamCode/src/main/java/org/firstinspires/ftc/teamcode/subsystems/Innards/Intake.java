@@ -15,4 +15,10 @@ public class Intake implements Mechanism {
     public Command reverseTake() {
         return infinite(() -> motor.setThrottle(-1.0)).setEnd(interrupted -> motor.setThrottle(0.0));
     }
+    public Command onInstant() {
+        return instant(() -> motor.setThrottle(1.0));
+    }
+    public Command offInstant() {
+        return instant(() -> motor.setThrottle(0));
+    }
 }

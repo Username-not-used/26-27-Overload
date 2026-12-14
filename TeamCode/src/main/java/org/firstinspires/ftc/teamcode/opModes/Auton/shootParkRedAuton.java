@@ -8,31 +8,35 @@ import static org.firstinspires.ftc.teamcode.Util.UniConstants.*;
 
 import org.firstinspires.ftc.teamcode.Util.Pathing;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.RobotSubsystem;
+
 import com.pedropathing.api.PoseFactory;
 
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import dev.nextftc.robot.opmode.BulkReadHook;
 import dev.nextftc.robot.opmode.NextAutonomous;
+import dev.nextftc.robot.opmode.NextOpMode;
 
-@Autonomous(name = "testOp", group = "Testing")
-public class TestAuton extends OpMode {
+@NextAutonomous(name = "redShootPark", group = "Use")
+public class shootParkRedAuton extends NextOpMode {
     private Follower follower;
+    RobotSubsystem robotSubsystem;
     private Pathing pathing;
-    @Override
-    public void init() {
-        follower = Constants.create(hardwareMap);
-        pathing = new Pathing();
-        Scheduler.reset();
+    public shootParkRedAuton(RobotSubsystem robotSubsystem) {
+        super(robotSubsystem, BulkReadHook.INSTANCE);
+        this.robotSubsystem = robotSubsystem;
     }
     @Override
     public void start() {
-        follower.setPose(pathing.start);
-        schedule(follow(follower, pathing.path1()));
-        schedule(follow(follower, pathing.path2()));
+        follower = Constants.create(hardwareMap);
+        pathing = new Pathing(robotSubsystem, follower);
+        Scheduler.reset();
+        follower.setPose(pathing.redStart1);
+        pathing.shootPark().schedule();
     }
-    @Override
     public void loop() {
         follower.update();
         Scheduler.execute();

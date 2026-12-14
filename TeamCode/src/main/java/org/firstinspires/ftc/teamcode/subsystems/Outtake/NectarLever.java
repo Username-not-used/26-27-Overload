@@ -14,6 +14,15 @@ public class NectarLever implements Mechanism {
     public Command on() {
         return infinite(() -> servo.setPosition(0.5)).setEnd(interrupted -> servo.setPosition(0));
     }
+    public Command off() {
+        return infinite(() -> servo.setPosition(0));
+    }
+    public Command onInstant() {
+        return instant(() -> servo.setPosition(0.5));
+    }
+    public Command offInstant() {
+        return instant(() -> servo.setPosition(0));
+    }
     public double getServoPos() {
         return servo.getPosition();
     }

@@ -2,11 +2,15 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
+import static dev.nextftc.units.Units.RotationsPerMinute;
 
 import androidx.annotation.NonNull;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.commands.Commands;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.Innards.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake.NectarLever;
@@ -16,6 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake.PollenOuttake;
 
 import java.util.Set;
 
+import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.robot.NextRobot;
 
@@ -27,25 +32,62 @@ public class RobotSubsystem implements NextRobot {
     public PollenLever pLever = new PollenLever();
     public Command shoot() {
         return parallel(
-                nOuttake.on(),
-                pOuttake.on(),
-                nLever.on(),
-                pLever.on()
+                pOuttake.onPID(),
+                nOuttake.onPID()
         );
     }
     public Command openLever() {
         return parallel(
-                nLever.on(),
-                pLever.on()
+                pLever.on(),
+                nLever.on()
         );
     }
-    public Command outtakesOn() {
+    public Command closeLever() {
         return parallel(
-                nOuttake.on(),
-                pOuttake.on()
+                pLever.off(),
+                nLever.off()
         );
     }
+    public Command outtakesOff() {
+        return parallel(
+                pOuttake.off(),
+                nOuttake.off()
+        );
+    }
+    public Command outtakesOnTimed() {
+        return sequential(
+                pOuttake.onPIDInstant(),
+                stall()
+        );
+    }
+    public Command openLeverInstant() {
+        return sequential(
+                pLever.onInstant(),
+                nLever.onInstant()
+        );
+    }
+    public Command closeLeverInstant() {
+        return sequential(
+                pLever.offInstant(),
+                nLever.offInstant()
+        );
+    }
+    public Command onPID() {
+        return parallel(
+                pOuttake.onPID(),
+                nOuttake.onPID()
+        );
+    }
+    public Command stall() {
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(() -> {
+                    timer.reset();
+                })
+                .setDone(() -> timer.seconds() > 7);
+    }
+
     @NonNull
     @Override
-    public Set<Mechanism> getMechanisms() { return Set.of(intake, nOuttake, pOuttake, nLever, pLever); }
+    public Set<Mechanism> getMechanisms() { return Set.of(intake, pOuttake, pLever, nOuttake, nLever); }
 }
